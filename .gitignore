@@ -1,0 +1,14 @@
+Cinematickets.MovieShow.Api/bin
+Cinematickets.MovieShow.Api/obj
+Cinematickets.MovieShow.Api.Contracts/bin
+Cinematickets.MovieShow.Api.Contracts/obj
+Cinematickets.MovieShow.Domain/bin
+Cinematickets.MovieShow.Domain/obj
+Cinematickets.MovieShow.Services/bin
+Cinematickets.MovieShow.Services/obj
+Cinematickets.MovieShow.Storage/bin
+Cinematickets.MovieShow.Storage/obj
+Cinematickets.MovieShow.Storage.Contracts/bin
+Cinematickets.MovieShow.Storage.Contracts/obj
+
+Cinematickets.MovieShow.Api/appsettings.Development.json

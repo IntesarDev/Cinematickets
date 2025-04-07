@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "C#: Cinematickets.MovieShow.Api Debug",
+        "type": "dotnet",
+        "request": "launch",
+        "projectPath": "${workspaceFolder}/Cinematickets.MovieShow.Api/Cinematickets.MovieShow.Api.csproj"
+      }
+    ]
+  }
+  
