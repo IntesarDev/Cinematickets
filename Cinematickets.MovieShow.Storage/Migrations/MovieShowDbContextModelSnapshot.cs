@@ -30,9 +30,6 @@ namespace Cinematickets.MovieShow.Storage.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Capacity")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(1)
@@ -101,6 +98,60 @@ namespace Cinematickets.MovieShow.Storage.Migrations
                     b.ToTable("MovieShows");
                 });
 
+            modelBuilder.Entity("Cinematickets.MovieShow.Domain.ReservedSeatsMovieShow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MovieShowId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReservationQuoteId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SeatId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieShowId");
+
+                    b.HasIndex("SeatId");
+
+                    b.ToTable("ReservedSeatsMovieShows");
+                });
+
+            modelBuilder.Entity("Cinematickets.MovieShow.Domain.Seat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CinemaHallId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SeatNumber")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<int>("SeatType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CinemaHallId", "SeatNumber")
+                        .IsUnique();
+
+                    b.ToTable("Seats");
+                });
+
             modelBuilder.Entity("Cinematickets.MovieShow.Domain.MovieShow", b =>
                 {
                     b.HasOne("Cinematickets.MovieShow.Domain.CinemaHall", "CinemaHall")
@@ -118,6 +169,41 @@ namespace Cinematickets.MovieShow.Storage.Migrations
                     b.Navigation("CinemaHall");
 
                     b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("Cinematickets.MovieShow.Domain.ReservedSeatsMovieShow", b =>
+                {
+                    b.HasOne("Cinematickets.MovieShow.Domain.MovieShow", "MovieShow")
+                        .WithMany()
+                        .HasForeignKey("MovieShowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cinematickets.MovieShow.Domain.Seat", "Seat")
+                        .WithMany()
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MovieShow");
+
+                    b.Navigation("Seat");
+                });
+
+            modelBuilder.Entity("Cinematickets.MovieShow.Domain.Seat", b =>
+                {
+                    b.HasOne("Cinematickets.MovieShow.Domain.CinemaHall", "CinemaHall")
+                        .WithMany("Seats")
+                        .HasForeignKey("CinemaHallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CinemaHall");
+                });
+
+            modelBuilder.Entity("Cinematickets.MovieShow.Domain.CinemaHall", b =>
+                {
+                    b.Navigation("Seats");
                 });
 #pragma warning restore 612, 618
         }

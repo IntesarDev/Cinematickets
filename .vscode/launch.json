@@ -6,6 +6,12 @@
         "type": "dotnet",
         "request": "launch",
         "projectPath": "${workspaceFolder}/Cinematickets.MovieShow.Api/Cinematickets.MovieShow.Api.csproj"
+      },
+      {
+        "name": "C#: Cinematickets.Reservation.Api Debug",
+        "type": "dotnet",
+        "request": "launch",
+        "projectPath": "${workspaceFolder}/Cinematickets.Reservation.Api/Cinematickets.Reservation.Api.csproj"
       }
     ]
   }

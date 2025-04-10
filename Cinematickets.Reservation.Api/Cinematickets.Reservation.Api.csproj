@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cinematickets.Reservation.Service\Cinematickets.Reservation.Service.csproj" />
+    <ProjectReference Include="..\Cinematickets.Reservation.Storage\Cinematickets.Reservation.Storage.csproj" />
+    <ProjectReference Include="..\Cinematickets.Shared.BlobStorage\Cinematickets.Shared.BlobStorage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+  </ItemGroup>
+
+</Project>

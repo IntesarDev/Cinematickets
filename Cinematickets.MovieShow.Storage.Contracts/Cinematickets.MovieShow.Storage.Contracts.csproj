@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Cinematickets.Shared\Cinematickets.Shared.csproj" />
+  </ItemGroup>
+
 </Project>
