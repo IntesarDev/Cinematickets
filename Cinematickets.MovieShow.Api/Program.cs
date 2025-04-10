@@ -2,6 +2,9 @@ using Cinematickets.MovieShow.Storage;
 using Microsoft.EntityFrameworkCore;
 using Cinematickets.MovieShow.Services;
 using Microsoft.Extensions.Options;
+using Cinematickets.MovieShow.Storage.Repositories;
+using Cinematickets.MovieShow.Services.Seats;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +17,17 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IMovieShowService, MovieShowService>();
 builder.Services.AddScoped<IMovieShowRepository, MovieShowRepository>();
+builder.Services.AddScoped<ISeatsRepository, SeatsRepository>();
+builder.Services.AddScoped<ISeatsServices, SeatsServices>();
 
+builder.Services.AddControllers()
+    .AddJsonOptions(opt => {
+    opt.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter()); 
+    })
+    .AddMvcOptions(options => {
+        options.SuppressAsyncSuffixInActionNames = false; 
+    });
 
 builder.Services.AddDbContext<MovieShowDbContext>();
 

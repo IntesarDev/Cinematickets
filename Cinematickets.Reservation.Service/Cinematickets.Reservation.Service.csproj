@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cinematickets.MovieShow.Api.Contracts\Cinematickets.MovieShow.Api.Contracts.csproj" />
+    <ProjectReference Include="..\Cinematickets.MovieShow.Storage\Cinematickets.Shared.SqlStorage.csproj" />
+    <ProjectReference Include="..\Cinematickets.Reservation.Api.Contracts\Cinematickets.Reservation.Api.Contracts.csproj" />
+    <ProjectReference Include="..\Cinematickets.Reservation.Storage.Contracts\Cinematickets.Reservation.Storage.Contracts.csproj" />
+    <ProjectReference Include="..\Cinematickets.Reservation.Storage\Cinematickets.Reservation.Storage.csproj" />
+    <ProjectReference Include="..\Cinematickets.Shared.BlobStorage\Cinematickets.Shared.BlobStorage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
+    <PackageReference Include="Mollie.Api" Version="2.1.0" />
+    <PackageReference Include="QuestPDF" Version="2025.4.0" />
+  </ItemGroup>
+
+</Project>

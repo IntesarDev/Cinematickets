@@ -4,6 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cinematickets.MovieShow.Storage;
 
+public interface IMovieShowRepository
+{
+    Task<List<MovieShowStorageContract>> GetAllAsync();
+    Task<MovieShowStorageContract?> GetByIdAsync(int id);
+
+}
 public class MovieShowRepository : IMovieShowRepository
 {
     private readonly MovieShowDbContext _dbContext;
