@@ -1,18 +1,23 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-      {
-        "name": "C#: Cinematickets.MovieShow.Api Debug",
-        "type": "dotnet",
-        "request": "launch",
-        "projectPath": "${workspaceFolder}/Cinematickets.MovieShow.Api/Cinematickets.MovieShow.Api.csproj"
-      },
-      {
-        "name": "C#: Cinematickets.Reservation.Api Debug",
-        "type": "dotnet",
-        "request": "launch",
-        "projectPath": "${workspaceFolder}/Cinematickets.Reservation.Api/Cinematickets.Reservation.Api.csproj"
-      }
-    ]
-  }
-  
+  "version": "0.2.0",
+  "compounds": [
+    {
+      "name": "Run All APIs",
+      "configurations": ["MovieShow", "Reservation"]
+    }
+  ],
+  "configurations": [
+    {
+      "name": "MovieShow",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/Cinematickets.MovieShow.Api/Cinematickets.MovieShow.Api.csproj"
+    },
+    {
+      "name": "Reservation",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/Cinematickets.Reservation.Api/Cinematickets.Reservation.Api.csproj"
+    }
+  ]
+}

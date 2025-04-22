@@ -1,4 +1,3 @@
-using System;
 using Cinematickets.MovieShow.Domain;
 using Microsoft.EntityFrameworkCore;
 

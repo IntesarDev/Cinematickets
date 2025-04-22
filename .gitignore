@@ -1,32 +1,6 @@
 Cinematickets.MovieShow.Api/appsettings.Development.json
 
-Cinematickets.MovieShow.Api/bin
-Cinematickets.MovieShow.Api/obj
-Cinematickets.MovieShow.Api.Contracts/bin
-Cinematickets.MovieShow.Api.Contracts/obj
-Cinematickets.MovieShow.Domain/bin
-Cinematickets.MovieShow.Domain/obj
-Cinematickets.MovieShow.Services/bin
-Cinematickets.MovieShow.Services/obj
-Cinematickets.MovieShow.Storage.Contracts/bin
-Cinematickets.MovieShow.Storage.Contracts/obj
 
-Cinematickets.Reservation.Api/bin
-Cinematickets.Reservation.Api/obj
-Cinematickets.Reservation.Api.Contracts/bin
-Cinematickets.Reservation.Api.Contracts/obj
-Cinematickets.Reservation.Service/bin
-Cinematickets.Reservation.Service/obj
-Cinematickets.Reservation.Service.Model/bin
-Cinematickets.Reservation.Service.Model/obj
-Cinematickets.Reservation.Storage/bin
-Cinematickets.Reservation.Storage/obj
-Cinematickets.Reservation.Storage.Contracts/bin
-Cinematickets.Reservation.Storage.Contracts/obj
 
-Cinematickets.Shared/bin
-Cinematickets.Shared/obj
-Cinematickets.Shared.BlobStorage/bin
-Cinematickets.Shared.BlobStorage/obj
-Cinematickets.Shared.SqlStorage/bin
-Cinematickets.Shared.SqlStorage/obj
+bin/
+obj/

@@ -10,7 +10,7 @@ public interface IReservationQuoteRepository
     Task<ReservationQuoteStorageContracts> CreateAsync(ReservationQuoteStorageContracts reservationQuoteStorageContracts);
     Task<ReservationQuoteStorageContracts> GetAsync(string id);
     Task MoveToPaidContainerAsync(ReservationQuoteStorageContracts quote);
-    Task<bool> AreSeatsTemporarilyReservedAsync(int movieShowId, List<int> seatIds); // ✅ مضافة حديثاً
+    Task<bool> AreSeatsTemporarilyReservedAsync(int movieShowId, List<int> seatIds); // مضافة حديثاً
 }
 
 public class ReservationQuoteRepository(IOptions<ReservationQuoteRepositoryOptions> options) : IReservationQuoteRepository
