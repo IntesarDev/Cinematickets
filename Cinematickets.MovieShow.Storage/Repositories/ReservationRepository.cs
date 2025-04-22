@@ -12,6 +12,8 @@ public interface IReservationRepository
 
 public class ReservationRepository(MovieShowDbContext context) : IReservationRepository
 {
+
+    //من ننطيه عرض ولسته من الايديات وسعر يسويه محجز يضيفه بتابيل الكراسي المحجوزه
     public async Task MarkSeatsAsReservedAsync(string quoteId, int movieShowId, List<int> seatIds)
     {
         foreach (var seatId in seatIds)
@@ -28,7 +30,9 @@ public class ReservationRepository(MovieShowDbContext context) : IReservationRep
 
         await context.SaveChangesAsync();
     }
+    
 
+    //دالة نتحقق بجدول الكراسي المحجوزة موجودة هذه الكراسي الي حنطيهياهبالنسبة لعرض محدد
     public async Task<bool> AreSeatsAvailableAsync(int movieShowId, List<int> seatIds)
     {
         return !await context.ReservedSeatsMovieShows

@@ -1,5 +1,3 @@
-using System;
-
 namespace Cinematickets.MovieShow.Api.Contracts;
 
 public record MovieShowResponseContract

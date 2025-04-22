@@ -1,4 +1,3 @@
-using System;
 using Cinematickets.Shared;
 
 namespace Cinematickets.MovieShow.Storage.Contracts;

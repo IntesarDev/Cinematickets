@@ -2,7 +2,6 @@ using Cinematickets.Reservation.Storage.Contracts;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using System.Globalization;
 
 public class TicketDocument : IDocument
 {
@@ -11,6 +10,7 @@ public class TicketDocument : IDocument
     public TicketDocument(ReservationQuoteStorageContracts quote)
     {
         _quote = quote;
+        QuestPDF.Settings.License = LicenseType.Community;
     }
 
     public DocumentMetadata GetMetadata() => DocumentMetadata.Default;

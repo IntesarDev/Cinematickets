@@ -1,0 +1,64 @@
+using System;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Cinematickets.MovieShow.Services;
+using Cinematickets.MovieShow.Services.Movies;
+using Cinematickets.MovieShow.Services.Seats;
+using Cinematickets.MovieShow.Storage;
+using Cinematickets.MovieShow.Storage.Repositories;
+using Cinematickets.Reservation.Storage;
+using Cinematickets.Shared.BlobStorage;
+using Cinematickets.Shared.SqlStorage.Repositories;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Cinematickets.MovieShow.Api;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddMovieShowsServices(this IServiceCollection services)
+    {
+        services.AddScoped<IMovieShowService, MovieShowService>();
+        services.AddScoped<IMovieShowRepository, MovieShowRepository>();
+        services.AddScoped<ISeatsRepository, SeatsRepository>();
+        services.AddScoped<ISeatsServices, SeatsServices>();
+        services.AddScoped<IMovieRepository, MovieRepository>();
+        services.AddScoped<IMovieService, MovieService>();
+        services.AddScoped<IMoviePosterBlobRepository, MoviePosterBlobRepository>();
+        services.AddDbContext<MovieShowDbContext>();
+
+        
+        return services;
+    }
+    public static IServiceCollection AddMovieShowsAddRateLimiter(this IServiceCollection services)
+    {
+        services.AddRateLimiter(_ => _.AddFixedWindowLimiter(
+            policyName: "movieshows-limiter", options => 
+            {
+                options.PermitLimit = 3;
+                options.Window = TimeSpan.FromSeconds(10);
+                options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                options.QueueLimit = 0;
+            }));
+        return services;
+    }
+    public static IServiceCollection AddMovieShowsControllers(this IServiceCollection services)
+    {
+        services.AddControllers()
+            .AddJsonOptions(opt => {
+            opt.JsonSerializerOptions.Converters.Add(
+                new JsonStringEnumConverter()); 
+            })
+            .AddMvcOptions(options => {
+                options.SuppressAsyncSuffixInActionNames = false; 
+            });
+        return services;
+    }
+    public static IServiceCollection AddMovieShowsConfigure(this IServiceCollection services, WebApplicationBuilder builder)
+    {
+        services.Configure<BlobStorageOptions>(builder.Configuration.GetSection(nameof(BlobStorageOptions)));
+
+        return services;
+    }
+
+
+}

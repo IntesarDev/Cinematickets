@@ -1,5 +1,3 @@
-using System;
-
 namespace Cinematickets.Reservation.Storage;
 
 public class ReservationQuoteRepositoryOptions

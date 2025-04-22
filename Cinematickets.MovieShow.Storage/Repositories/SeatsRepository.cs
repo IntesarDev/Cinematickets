@@ -1,4 +1,3 @@
-using System;
 using Cinematickets.MovieShow.Storage.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +11,7 @@ public class SeatsRepository(MovieShowDbContext dbContext) : ISeatsRepository
 {
     public async Task<List<SeatOfHallStorage>> GetSeatsWithAvailabilityAsync(int movieShowId)
     {
-        // نجيب Id القاعة من العرض
+        // نجيب ايدي القاعة من العرض
         int hallId = await dbContext.MovieShows
             .Where(ms => ms.Id == movieShowId)
             .Select(ms => ms.CinemaHall.Id)
@@ -21,7 +20,7 @@ public class SeatsRepository(MovieShowDbContext dbContext) : ISeatsRepository
         if (hallId == 0)
             return new(); // العرض مو موجود
 
-        // نجيب Id الكراسي المحجوزة
+        // نجيب لسته من ايديات الكراسي المحجوزة
         List<int> reservedSeatIds = await dbContext.ReservedSeatsMovieShows
             .Where(r => r.MovieShow.Id == movieShowId)
             .Select(r => r.Seat.Id)

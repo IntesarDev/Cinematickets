@@ -1,4 +1,4 @@
-using System;
+using Cinematickets.MovieShow.Domain;
 using Cinematickets.MovieShow.Storage.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,28 +8,28 @@ public interface IMovieShowRepository
 {
     Task<List<MovieShowStorageContract>> GetAllAsync();
     Task<MovieShowStorageContract?> GetByIdAsync(int id);
-
+    Task<int> CreateAsync(MovieShowStorageContract contract);
+    Task UpdateAsync(int id, MovieShowStorageContract contract);
+    Task DeleteAsync(int id);
+    Task<bool> CheckMovieExistsAsync(int movieId);
+    Task<bool> CheckCinemaHallExistsAsync(int hallId);
 }
-public class MovieShowRepository : IMovieShowRepository
+
+public class MovieShowRepository(MovieShowDbContext context) : IMovieShowRepository
 {
-    private readonly MovieShowDbContext _dbContext;
-
-    public MovieShowRepository(MovieShowDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public async Task<List<MovieShowStorageContract>> GetAllAsync()
     {
-        return await _dbContext.MovieShows
+        return await context.MovieShows
             .Include(ms => ms.Movie)
             .Include(ms => ms.CinemaHall)
             .Select(ms => new MovieShowStorageContract(
                 ms.Id,
+                ms.Movie.Id,
                 ms.Movie.Title,
                 ms.Movie.Description,
                 ms.Movie.DurationInMinutes,
                 ms.Movie.PosterUrl,
+                ms.CinemaHall.Id,
                 ms.CinemaHall.Name,
                 ms.StartTime,
                 ms.EndTime
@@ -39,20 +39,83 @@ public class MovieShowRepository : IMovieShowRepository
 
     public async Task<MovieShowStorageContract?> GetByIdAsync(int id)
     {
-        return await _dbContext.MovieShows
+        return await context.MovieShows
             .Include(ms => ms.Movie)
             .Include(ms => ms.CinemaHall)
             .Where(ms => ms.Id == id)
             .Select(ms => new MovieShowStorageContract(
                 ms.Id,
+                ms.Movie.Id,
                 ms.Movie.Title,
                 ms.Movie.Description,
                 ms.Movie.DurationInMinutes,
                 ms.Movie.PosterUrl,
+                ms.CinemaHall.Id,
                 ms.CinemaHall.Name,
                 ms.StartTime,
                 ms.EndTime
             ))
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<int> CreateAsync(MovieShowStorageContract contract)
+    {
+        var movieShow = new Domain.MovieShow
+        {
+            Movie = context.Movies.Local.FirstOrDefault(m => m.Id == contract.MovieId)
+                ?? context.Movies.Attach(new Movie { Id = contract.MovieId }).Entity,
+            CinemaHall = context.CinemaHalls.Local.FirstOrDefault(h => h.Id == contract.CinemaHallId)
+                ?? context.CinemaHalls.Attach(new CinemaHall { Id = contract.CinemaHallId }).Entity,
+            StartTime = contract.StartTime,
+            EndTime = contract.EndTime
+        };
+
+        context.MovieShows.Add(movieShow);
+        await context.SaveChangesAsync();
+
+        return movieShow.Id;
+    }
+
+    public async Task UpdateAsync(int id, MovieShowStorageContract contract)
+    {
+        var movieShow = await context.MovieShows
+            .Include(ms => ms.Movie)
+            .Include(ms => ms.CinemaHall)
+            .FirstOrDefaultAsync(ms => ms.Id == id);
+
+        if (movieShow is null)
+            throw new Exception("The movie show does not exist.");
+
+
+        movieShow.Movie = context.Movies.Local.FirstOrDefault(m => m.Id == contract.MovieId)
+            ?? context.Movies.Attach(new Movie { Id = contract.MovieId }).Entity;
+
+        movieShow.CinemaHall = context.CinemaHalls.Local.FirstOrDefault(h => h.Id == contract.CinemaHallId)
+            ?? context.CinemaHalls.Attach(new CinemaHall { Id = contract.CinemaHallId }).Entity;
+
+        movieShow.StartTime = contract.StartTime;
+        movieShow.EndTime = contract.EndTime;
+
+        await context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        var movieShow = await context.MovieShows.FindAsync(id);
+        if (movieShow is null)
+            throw new Exception("The movie show does not exist.");
+
+        context.MovieShows.Remove(movieShow);
+        await context.SaveChangesAsync();
+    }
+
+    public async Task<bool> CheckMovieExistsAsync(int movieId)
+    {
+        return await context.Movies.AnyAsync(m => m.Id == movieId);
+    }
+
+    public async Task<bool> CheckCinemaHallExistsAsync(int hallId)
+    {
+        return await context.CinemaHalls.AnyAsync(h => h.Id == hallId);
     }
 }

@@ -1,9 +1,5 @@
-using System;
-using Cinematickets.MovieShow.Api.Contracts;
-using Cinematickets.MovieShow.Storage;
 using Cinematickets.MovieShow.Storage.Contracts;
 using Cinematickets.MovieShow.Storage.Repositories;
-using Microsoft.EntityFrameworkCore;
 
 namespace Cinematickets.MovieShow.Services.Seats;
 

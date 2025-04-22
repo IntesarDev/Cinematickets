@@ -26,12 +26,12 @@ public class ReservationQuoteService(
     {
         var seatIds = request.SeatIds;
 
-        // ✅ التحقق من توفر الكراسي
+        // ✅ Check seat availability
         var availableInSql = await reservationRepo.AreSeatsAvailableAsync(request.MovieShowId, seatIds);
         var availableInCosmos = !await repository.AreSeatsTemporarilyReservedAsync(request.MovieShowId, seatIds);
 
         if (!availableInSql || !availableInCosmos)
-            throw new Exception("Some seats are already reserved or in the process of being reserved.");
+            throw new Exception("Some of the selected seats are already reserved or being processed for reservation.");
 
         var client = httpClientFactory.CreateClient();
 
@@ -41,27 +41,27 @@ public class ReservationQuoteService(
         };
         jsonOptions.Converters.Add(new JsonStringEnumConverter());
 
-        // 1. جلب معلومات المقاعد
+        // ✅ Fetch seat information
         var urlSeats = $"{configuration.GetValue<string>("MovieShowApiHost")}/api/seats/{request.MovieShowId}";
         SeatsListResponseContract? seatsResponse = await client.GetFromJsonAsync<SeatsListResponseContract>(urlSeats, jsonOptions);
         if (seatsResponse == null)
-            throw new Exception("فشل في جلب معلومات المقاعد.");
+            throw new Exception("Failed to fetch seat information from the MovieShow API.");
 
-        // 2. جلب معلومات العرض
+        // ✅ Fetch movie show information
         var urlShow = $"{configuration.GetValue<string>("MovieShowApiHost")}/api/movieshows/{request.MovieShowId}";
         MovieShowResponseContract? movieShowDetails = await client.GetFromJsonAsync<MovieShowResponseContract>(urlShow, jsonOptions);
         if (movieShowDetails == null)
-            throw new Exception("معلومات العرض غير متوفرة.");
+            throw new Exception("Failed to fetch movie show details from the MovieShow API.");
 
-        // 3. تحديد المقاعد المطلوبة
+        // ✅ Select seats
         var selectedSeats = seatsResponse.Seats
             .Where(seat => request.SeatIds.Contains(seat.SeatId))
             .ToList();
 
         if (selectedSeats.Count != request.SeatIds.Count)
-            throw new Exception("أحد المقاعد المختارة لا ينتمي إلى القاعة المرتبطة بهذا العرض.");
+            throw new Exception("Some of the selected seats do not belong to the associated cinema hall for this show.");
 
-        // 4. حساب الأسعار
+        // ✅ Calculate prices
         bool isWeekend = movieShowDetails.StartTime.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
         var seatPrices = selectedSeats.Select(seat =>
         {
@@ -74,7 +74,7 @@ public class ReservationQuoteService(
 
         decimal total = seatPrices.Sum(p => p.Price);
 
-        // 5. حفظ الحجز المؤقت
+        // ✅ Store temporary reservation
         var quote = new ReservationQuoteStorageContracts(
             id: Guid.NewGuid().ToString(),
             MovieShowId: request.MovieShowId,
@@ -90,7 +90,7 @@ public class ReservationQuoteService(
 
         await repository.CreateAsync(quote);
 
-        string note = isWeekend ? "عطلة نهاية الأسبوع" : "يوم عادي";
+        string note = isWeekend ? "Weekend" : "Weekday";
         return quote.ToResponseContract(note);
     }
 }
