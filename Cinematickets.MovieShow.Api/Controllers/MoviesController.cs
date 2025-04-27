@@ -1,5 +1,5 @@
+using Cinematickets.MovieShow.Api.Contracts.Movie;
 using Cinematickets.MovieShow.Services.Movies;
-using Cinematickets.MovieShow.Storage.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cinematickets.MovieShow.Api.Controllers
@@ -9,7 +9,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
     public class MoviesController(IMovieService service) : ControllerBase
     {
         [HttpPost]
-        public async Task<ActionResult<MovieStorageContract>> CreateMovie([FromForm] MovieCreateRequest request)
+        public async Task<ActionResult<MovieResponseContract>> CreateMovie([FromForm] MovieCreateRequest request)
         {
             try
             {
@@ -22,15 +22,14 @@ namespace Cinematickets.MovieShow.Api.Controllers
             }
         }
 
-
         [HttpGet("{id}")]
-        public async Task<ActionResult<MovieStorageContract>> GetMovieById(int id)
+        public async Task<ActionResult<MovieResponseContract>> GetMovieById(int id)
         {
             try
             {
                 var result = await service.GetMovieByIdAsync(id);
                 if (result is null)
-                    return NotFound(new { message = "الفيلم غير موجود." });
+                    return NotFound(new { message = "Movie not found." });
 
                 return Ok(result);
             }
@@ -41,7 +40,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<MovieStorageContract>>> GetAllMovies()
+        public async Task<ActionResult<List<MovieResponseContract>>> GetAllMovies()
         {
             try
             {
@@ -55,7 +54,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<MovieStorageContract>> UpdateMovie(int id, [FromForm] MovieCreateRequest request)
+        public async Task<ActionResult<MovieResponseContract>> UpdateMovie(int id, [FromForm] MovieCreateRequest request)
         {
             try
             {
@@ -64,7 +63,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
             }
             catch (KeyNotFoundException)
             {
-                return NotFound(new { message = "الفيلم غير موجود." });
+                return NotFound(new { message = "Movie not found." });
             }
             catch (Exception ex)
             {
@@ -77,10 +76,9 @@ namespace Cinematickets.MovieShow.Api.Controllers
         {
             try
             {
-                // ✅ نحذف الفيلم من SQL وأيضًا صورة البوستر من Azure Blob
                 var deleted = await service.DeleteMovieAsync(id);
                 if (!deleted)
-                    return NotFound(new { message = "الفيلم غير موجود." });
+                    return NotFound(new { message = "Movie not found." });
 
                 return NoContent();
             }
@@ -89,6 +87,5 @@ namespace Cinematickets.MovieShow.Api.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
-
     }
 }

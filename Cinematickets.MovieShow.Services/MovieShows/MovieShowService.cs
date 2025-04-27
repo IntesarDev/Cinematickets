@@ -7,6 +7,7 @@ public interface IMovieShowService
 {
     Task<List<MovieShowResponseContract>> GetAllAsync();
     Task<MovieShowResponseContract?> GetByIdAsync(int id);
+    Task<List<MovieShowResponseContract>> GetByMovieIdAsync(int movieId);
     Task<MovieShowResponseContract> CreateAsync(MovieShowCreateRequest request);
     Task UpdateAsync(int id, MovieShowCreateRequest request);
     Task DeleteAsync(int id);
@@ -25,6 +26,13 @@ public class MovieShowService(IMovieShowRepository repository) : IMovieShowServi
         var ms = await repository.GetByIdAsync(id);
         return ms?.ToResponseContract();
     }
+    public async Task<List<MovieShowResponseContract>> GetByMovieIdAsync(int movieId)
+    {
+        var movieShows = await repository.GetByMovieIdAsync(movieId);
+
+        return movieShows.Select(ms => ms.ToResponseContract()).ToList();
+    }
+
 
     public async Task<MovieShowResponseContract> CreateAsync(MovieShowCreateRequest request)
     {

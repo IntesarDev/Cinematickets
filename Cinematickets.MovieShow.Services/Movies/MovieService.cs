@@ -1,21 +1,22 @@
 using Cinematickets.MovieShow.Storage.Contracts;
 using Cinematickets.Shared.SqlStorage.Repositories;
 using Cinematickets.Shared.BlobStorage;
+using Cinematickets.MovieShow.Api.Contracts.Movie;
 
 namespace Cinematickets.MovieShow.Services.Movies;
 
 public interface IMovieService
 {
-    Task<MovieStorageContract> CreateMovieAsync(MovieCreateRequest request);
-    Task<MovieStorageContract?> GetMovieByIdAsync(int id);
-    Task<List<MovieStorageContract>> GetAllMoviesAsync();
-    Task<MovieStorageContract> UpdateMovieAsync(int id, MovieCreateRequest request);
+    Task<MovieResponseContract> CreateMovieAsync(MovieCreateRequest request);
+    Task<MovieResponseContract?> GetMovieByIdAsync(int id);
+    Task<List<MovieResponseContract>> GetAllMoviesAsync();
+    Task<MovieResponseContract> UpdateMovieAsync(int id, MovieCreateRequest request);
     Task<bool> DeleteMovieAsync(int id);
 }
 
 public class MovieService(IMovieRepository repository, IMoviePosterBlobRepository blobRepo) : IMovieService
 {
-    public async Task<MovieStorageContract> CreateMovieAsync(MovieCreateRequest request)
+    public async Task<MovieResponseContract> CreateMovieAsync(MovieCreateRequest request)
     {
         try
         {
@@ -50,7 +51,7 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
 
             var entity = contract.ToEntity();
             await repository.AddMovieAsync(entity);
-            return entity.ToStorageContract();
+            return entity.ToStorageContract().ToResponse();
         }
         catch (Exception ex)
         {
@@ -58,19 +59,19 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
         }
     }
 
-    public async Task<MovieStorageContract?> GetMovieByIdAsync(int id)
+    public async Task<MovieResponseContract?> GetMovieByIdAsync(int id)
     {
         var movie = await repository.GetByIdAsync(id);
-        return movie?.ToStorageContract();
+        return movie?.ToStorageContract().ToResponse();
     }
 
-    public async Task<List<MovieStorageContract>> GetAllMoviesAsync()
+    public async Task<List<MovieResponseContract>> GetAllMoviesAsync()
     {
         var movies = await repository.GetAllAsync();
-        return movies.Select(m => m.ToStorageContract()).ToList();
+        return movies.Select(m => m.ToStorageContract().ToResponse()).ToList();
     }
 
-    public async Task<MovieStorageContract> UpdateMovieAsync(int id, MovieCreateRequest request)
+    public async Task<MovieResponseContract> UpdateMovieAsync(int id, MovieCreateRequest request)
     {
         var existing = await repository.GetByIdAsync(id);
         if (existing == null)
@@ -104,7 +105,7 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
             existing.PosterUrl = posterUrl;
 
             await repository.UpdateMovieAsync(existing);
-            return existing.ToStorageContract();
+            return existing.ToStorageContract().ToResponse();
         }
         catch (Exception ex)
         {

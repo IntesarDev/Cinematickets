@@ -8,6 +8,7 @@ public interface IMovieShowRepository
 {
     Task<List<MovieShowStorageContract>> GetAllAsync();
     Task<MovieShowStorageContract?> GetByIdAsync(int id);
+    Task<List<MovieShowStorageContract>> GetByMovieIdAsync(int movieId);
     Task<int> CreateAsync(MovieShowStorageContract contract);
     Task UpdateAsync(int id, MovieShowStorageContract contract);
     Task DeleteAsync(int id);
@@ -57,6 +58,27 @@ public class MovieShowRepository(MovieShowDbContext context) : IMovieShowReposit
             ))
             .FirstOrDefaultAsync();
     }
+    public async Task<List<MovieShowStorageContract>> GetByMovieIdAsync(int movieId)
+    {
+        return await context.MovieShows
+            .Include(ms => ms.Movie)
+            .Include(ms => ms.CinemaHall)
+            .Where(ms => ms.Movie.Id == movieId)
+            .Select(ms => new MovieShowStorageContract(
+               ms.Id,
+               ms.Movie.Id,
+               ms.Movie.Title,
+               ms.Movie.Description,
+               ms.Movie.DurationInMinutes,
+               ms.Movie.PosterUrl,
+               ms.CinemaHall.Id,
+               ms.CinemaHall.Name,
+               ms.StartTime,
+               ms.EndTime
+            ))
+            .ToListAsync();
+    }
+
 
     public async Task<int> CreateAsync(MovieShowStorageContract contract)
     {
