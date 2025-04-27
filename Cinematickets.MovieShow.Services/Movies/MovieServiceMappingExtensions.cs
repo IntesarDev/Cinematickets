@@ -1,3 +1,4 @@
+using Cinematickets.MovieShow.Api.Contracts.Movie;
 using Cinematickets.MovieShow.Domain;
 using Cinematickets.MovieShow.Storage.Contracts;
 
@@ -22,6 +23,15 @@ public static class MovieServiceMappingExtensions
             Description: movie.Description,
             DurationInMinutes: movie.DurationInMinutes,
             PosterUrl: movie.PosterUrl
+        );
+
+    public static MovieResponseContract ToResponse(this MovieStorageContract movieStorageContract)
+        => new(
+            Id: movieStorageContract.Id,
+            Title: movieStorageContract.Title,
+            Description: movieStorageContract.Description,
+            DurationInMinutes: movieStorageContract.DurationInMinutes,
+            PosterUrl: movieStorageContract.PosterUrl
         );
 
 }

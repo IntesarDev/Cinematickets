@@ -1,6 +1,5 @@
 using Cinematickets.MovieShow.Api.Contracts;
 using Cinematickets.MovieShow.Services;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cinematickets.MovieShow.Api.Controllers
@@ -22,6 +21,16 @@ namespace Cinematickets.MovieShow.Api.Controllers
             var result = await service.GetByIdAsync(id);
             if (result is null)
                 return NotFound();
+
+            return Ok(result);
+        }
+        [HttpGet("by-movie/{movieId}")]
+        public async Task<ActionResult<List<MovieShowResponseContract>>> GetByMovieId(int movieId)
+        {
+            var result = await service.GetByMovieIdAsync(movieId);
+
+            if (result == null || result.Count == 0)
+                return NotFound($"No movie shows found for movie with ID {movieId}.");
 
             return Ok(result);
         }
