@@ -8,13 +8,14 @@ namespace Cinematickets.MovieShow.Api.Controllers
     [Route("api/movieshows")]
     public class MovieShowController(IMovieShowService service) : ControllerBase
     {
+        //===============================================================================================
         [HttpGet]
         public async Task<ActionResult<List<MovieShowResponseContract>>> GetAll()
         {
             var result = await service.GetAllAsync();
             return Ok(result);
         }
-
+        //===============================================================================================
         [HttpGet("{id}")]
         public async Task<ActionResult<MovieShowResponseContract>> GetById(int id)
         {
@@ -24,6 +25,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
 
             return Ok(result);
         }
+        //===============================================================================================
         [HttpGet("by-movie/{movieId}")]
         public async Task<ActionResult<List<MovieShowResponseContract>>> GetByMovieId(int movieId)
         {
@@ -34,7 +36,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
 
             return Ok(result);
         }
-        // ✅ POST: /api/movieshows
+        //===============================================================================================
         [HttpPost]
         public async Task<ActionResult<MovieShowResponseContract>> Create([FromBody] MovieShowCreateRequest request)
         {
@@ -49,8 +51,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
                 return BadRequest(ex.InnerException?.Message ?? ex.Message);
             }
         }
-
-        // ✅ PUT: /api/movieshows/{id}
+        //===============================================================================================
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(int id, [FromBody] MovieShowCreateRequest request)
         {
@@ -64,9 +65,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
                 return BadRequest(ex.InnerException?.Message ?? ex.Message);
             }
         }
-
-
-        // ✅ DELETE: /api/movieshows/{id}
+        //===============================================================================================
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
