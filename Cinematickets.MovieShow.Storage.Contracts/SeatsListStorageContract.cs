@@ -5,9 +5,9 @@ namespace Cinematickets.MovieShow.Storage.Contracts;
 public record SeatsListStorageContract
 (
     int MovieShowId,
-    List<SeatOfHallStorage> Seats
+    List<ASeatStorage> Seats
 );
-public record SeatOfHallStorage
+public record ASeatStorage
 (
     int SeatId,
     string SeatNumber,

@@ -15,55 +15,50 @@ public interface IReservationQuoteService
     Task<ReservationQuoteResponseContract> CreateReservationQuoteAsync(ReservationQuoteRequestContract request);
 }
 
-public class ReservationQuoteService(
-    IHttpClientFactory httpClientFactory,
-    IReservationQuoteRepository repository,
-    IReservationRepository reservationRepo,
-    IConfiguration configuration
-) : IReservationQuoteService
+public class ReservationQuoteService(IHttpClientFactory httpClientFactory, IReservationQuoteRepository cosmosTemporaryRepo,
+    IReservationRepository sqlRepo, IConfiguration configuration) : IReservationQuoteService
 {
     public async Task<ReservationQuoteResponseContract> CreateReservationQuoteAsync(ReservationQuoteRequestContract request)
     {
-        var seatIds = request.SeatIds;
+        List<int>? seatIds = request.SeatIds;
 
-        // ✅ Check seat availability
-        var availableInSql = await reservationRepo.AreSeatsAvailableAsync(request.MovieShowId, seatIds);
-        var availableInCosmos = !await repository.AreSeatsTemporarilyReservedAsync(request.MovieShowId, seatIds);
+        // Check seat availability
+        bool availableInSql = await sqlRepo.AreSeatsAvailableAsync(request.MovieShowId, seatIds);
+        bool availableInCosmos = !await cosmosTemporaryRepo.AreSeatsTemporarilyReservedAsync(request.MovieShowId, seatIds);
+        // لاحظ وجود ! ← لأن الدالة تفحص إذا كانت محجوزة مؤقتًا، وإحنا نريد العكس.
 
         if (!availableInSql || !availableInCosmos)
             throw new Exception("Some of the selected seats are already reserved or being processed for reservation.");
 
-        var client = httpClientFactory.CreateClient();
-
-        var jsonOptions = new JsonSerializerOptions
+        HttpClient? client = httpClientFactory.CreateClient();
+        //==================
+        // حتى نخلي الانوم ينقرى كسترنج مو كأرقام
+        JsonSerializerOptions? jsonOptions = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         };
         jsonOptions.Converters.Add(new JsonStringEnumConverter());
-
-        // ✅ Fetch seat information
-        var urlSeats = $"{configuration.GetValue<string>("MovieShowApiHost")}/api/seats/{request.MovieShowId}";
+        //===================
+        // Fetch seat information
+        string? urlSeats = $"{configuration.GetValue<string>("MovieShowApiHost")}/api/seats/{request.MovieShowId}";
         SeatsListResponseContract? seatsResponse = await client.GetFromJsonAsync<SeatsListResponseContract>(urlSeats, jsonOptions);
         if (seatsResponse == null)
             throw new Exception("Failed to fetch seat information from the MovieShow API.");
-
-        // ✅ Fetch movie show information
+        //===================
+        // Fetch movie show information
         var urlShow = $"{configuration.GetValue<string>("MovieShowApiHost")}/api/movieshows/{request.MovieShowId}";
         MovieShowResponseContract? movieShowDetails = await client.GetFromJsonAsync<MovieShowResponseContract>(urlShow, jsonOptions);
         if (movieShowDetails == null)
             throw new Exception("Failed to fetch movie show details from the MovieShow API.");
-
-        // ✅ Select seats
-        var selectedSeats = seatsResponse.Seats
-            .Where(seat => request.SeatIds.Contains(seat.SeatId))
-            .ToList();
-
+        //===================
+        // Select seats
+        List<ASeat>? selectedSeats = seatsResponse.Seats.Where(seat => request.SeatIds.Contains(seat.SeatId)).ToList();
         if (selectedSeats.Count != request.SeatIds.Count)
             throw new Exception("Some of the selected seats do not belong to the associated cinema hall for this show.");
-
-        // ✅ Calculate prices
+        //===================
+        // Calculate prices
         bool isWeekend = movieShowDetails.StartTime.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
-        var seatPrices = selectedSeats.Select(seat =>
+        List<SeatPriceDetail>? seatPrices = selectedSeats.Select(seat =>
         {
             decimal price = seat.SeatType == SeatType.VIP
                 ? (isWeekend ? 15.0m : 12.0m)
@@ -74,7 +69,7 @@ public class ReservationQuoteService(
 
         decimal total = seatPrices.Sum(p => p.Price);
 
-        // ✅ Store temporary reservation
+        // Store temporary reservation
         var quote = new ReservationQuoteStorageContracts(
             id: Guid.NewGuid().ToString(),
             MovieShowId: request.MovieShowId,
@@ -88,7 +83,7 @@ public class ReservationQuoteService(
             CreatedAt: DateTime.UtcNow
         );
 
-        await repository.CreateAsync(quote);
+        await cosmosTemporaryRepo.CreateAsync(quote);
 
         string note = isWeekend ? "Weekend" : "Weekday";
         return quote.ToResponseContract(note);

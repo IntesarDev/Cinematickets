@@ -1,6 +1,7 @@
 using Cinematickets.MovieShow.Api.Contracts;
 using Cinematickets.MovieShow.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Cinematickets.MovieShow.Api.Controllers
 {
@@ -29,7 +30,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         [HttpGet("by-movie/{movieId}")]
         public async Task<ActionResult<List<MovieShowResponseContract>>> GetByMovieId(int movieId)
         {
-            var result = await service.GetByMovieIdAsync(movieId);
+            var result = await service.GetAllByMovieIdAsync(movieId);
 
             if (result == null || result.Count == 0)
                 return NotFound($"No movie shows found for movie with ID {movieId}.");
@@ -38,6 +39,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
         //===============================================================================================
         [HttpPost]
+        [EnableRateLimiting("movieshows-limiter")]
         public async Task<ActionResult<MovieShowResponseContract>> Create([FromBody] MovieShowCreateRequest request)
         {
             try
@@ -53,6 +55,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
         //===============================================================================================
         [HttpPut("{id}")]
+        [EnableRateLimiting("movieshows-limiter")]
         public async Task<ActionResult> Update(int id, [FromBody] MovieShowCreateRequest request)
         {
             try

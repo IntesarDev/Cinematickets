@@ -52,15 +52,15 @@ public class ReservationQuoteRepository(IOptions<ReservationQuoteRepositoryOptio
     {
         var container = GetTemporaryCosmosContainer();
 
-        var query = new QueryDefinition(
+        QueryDefinition? query = new QueryDefinition(
             "SELECT VALUE COUNT(1) FROM c WHERE c.MovieShowId = @movieShowId AND " +
             "EXISTS (SELECT VALUE s FROM s IN c.SeatPrices WHERE ARRAY_CONTAINS(@seatIds, s.SeatId))"
         )
         .WithParameter("@movieShowId", movieShowId)
         .WithParameter("@seatIds", seatIds);
 
-        using var iterator = container.GetItemQueryIterator<int>(query);
-        var result = await iterator.ReadNextAsync();
+        using FeedIterator<int>? iterator = container.GetItemQueryIterator<int>(query);
+        FeedResponse<int>? result = await iterator.ReadNextAsync();
 
         return result.Resource.FirstOrDefault() > 0;
     }

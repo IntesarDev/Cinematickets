@@ -2,6 +2,7 @@ using Cinematickets.MovieShow.Storage.Contracts;
 using Cinematickets.Shared.SqlStorage.Repositories;
 using Cinematickets.Shared.BlobStorage;
 using Cinematickets.MovieShow.Api.Contracts.Movie;
+using Cinematickets.MovieShow.Domain;
 
 namespace Cinematickets.MovieShow.Services.Movies;
 
@@ -23,23 +24,15 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
             if (string.IsNullOrWhiteSpace(request.Title))
                 throw new Exception("Movie title cannot be empty.");
 
-            if (request.PosterFile is null || request.PosterFile.Length == 0)
+            if (request.PosterFile is not { Length: > 0 })
                 throw new Exception("Please select a valid poster image.");
 
-            var exists = await repository.ExistsByTitleAsync(request.Title);
-            if (exists)
+            if (await repository.ExistsByTitleAsync(request.Title))
                 throw new Exception("A movie with this title already exists.");
-
-            string posterUrl;
-            try
-            {
-                var blobName = $"poster_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
-                posterUrl = await blobRepo.UploadPosterAsync(blobName, request.PosterFile);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Failed to upload poster to Blob Storage: {ex.Message}");
-            }
+            //كلمة بوستر + _ + معرف فريد + الاكستنشن فقط من ملف الصورة مثل جاي بي جي
+            string posterName = $"{request.Title}_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
+            // اخذنا الاسم اللي ولدناه فوق + اخذنا البوستر اللي اجانه من الركوست و وديناه لدالة ابلود في البلوب ريبوستري
+            string posterUrl = await blobRepo.UploadPosterAsync(posterName, request.PosterFile);
 
             var contract = new MovieStorageContract(
                 Id: 0,
@@ -59,6 +52,7 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
         }
     }
 
+
     public async Task<MovieResponseContract?> GetMovieByIdAsync(int id)
     {
         var movie = await repository.GetByIdAsync(id);
@@ -73,36 +67,22 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
 
     public async Task<MovieResponseContract> UpdateMovieAsync(int id, MovieCreateRequest request)
     {
-        var existing = await repository.GetByIdAsync(id);
-        if (existing == null)
-            throw new KeyNotFoundException("The movie does not exist.");
-
-        string posterUrl = existing.PosterUrl;
+        var existing = await repository.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("The movie does not exist.");
 
         try
         {
-            if (request.PosterFile is not null && request.PosterFile.Length > 0)
+            if (request.PosterFile is { Length: > 0 })
             {
                 if (!string.IsNullOrWhiteSpace(existing.PosterUrl))
-                {
-                    try
-                    {
-                        await blobRepo.DeletePosterByUrlAsync(existing.PosterUrl);
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new Exception($"Failed to delete the old poster: {ex.Message}");
-                    }
-                }
-
-                var blobName = $"poster_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
-                posterUrl = await blobRepo.UploadPosterAsync(blobName, request.PosterFile);
+                    await blobRepo.DeletePosterByUrlAsync(existing.PosterUrl);
+                string? blobName = $"{request.Title}_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
+                existing.PosterUrl = await blobRepo.UploadPosterAsync(blobName, request.PosterFile);
             }
 
             existing.Title = request.Title;
             existing.Description = request.Description;
             existing.DurationInMinutes = request.DurationInMinutes;
-            existing.PosterUrl = posterUrl;
 
             await repository.UpdateMovieAsync(existing);
             return existing.ToStorageContract().ToResponse();
@@ -112,7 +92,6 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
             throw new Exception($"Error while updating the movie: {ex.Message}");
         }
     }
-
     public async Task<bool> DeleteMovieAsync(int id)
     {
         try

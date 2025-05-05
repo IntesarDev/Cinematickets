@@ -1,6 +1,5 @@
 using Cinematickets.MovieShow.Api.Contracts;
 using Cinematickets.MovieShow.Services.Seats;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cinematickets.MovieShow.Api.Controllers
@@ -12,19 +11,18 @@ namespace Cinematickets.MovieShow.Api.Controllers
         [HttpGet("{movieShowId}")]
         public async Task<ActionResult<SeatsListResponseContract>> GetSeats(int movieShowId)
         {
-            var storageResult = await service.GetSeatsOfShowAsync(movieShowId);
-            if (storageResult == null)
-                return NotFound();
+            try
+            {
+                var response = await service.GetSeatsOfShowAsync(movieShowId);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                if (ex.Message.Contains("No movie show found"))
+                    return NotFound(new { message = ex.Message });
 
-            var response = new SeatsListResponseContract(storageResult.MovieShowId, storageResult.Seats
-                .Select(s => new SeatOfHall(
-                    s.SeatId,
-                    s.SeatNumber,
-                    s.SeatType,
-                    s.IsAvailable
-                )).ToList());
-
-            return Ok(response);
+                return StatusCode(500, new { message = "An error occurred while processing the request.", details = ex.Message });
+            }
         }
     }
 

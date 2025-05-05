@@ -4,9 +4,9 @@ namespace Cinematickets.MovieShow.Api.Contracts;
 
 public record SeatsListResponseContract(
     int MovieShowId,
-    List<SeatOfHall> Seats
+    List<ASeat> Seats
 );
-public record SeatOfHall(
+public record ASeat(
     int SeatId,
     string SeatNumber,
     SeatType SeatType,
