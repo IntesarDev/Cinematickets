@@ -9,10 +9,10 @@ public class ReservationQuoteModel
     public int MovieShowId { get; set; }
     public List<int> SeatIds { get; set; } = new(); 
     public decimal TotalPrice { get; set; } 
-    public List<SeatPriceDetail> SeatPrices { get; set; } = new(); 
+    public List<ASeatModel> SeatPrices { get; set; } = new(); 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
-public class SeatPriceDetail
+public class ASeatModel
 {
     public int SeatId { get; set; }
     public string SeatNumber { get; set; }

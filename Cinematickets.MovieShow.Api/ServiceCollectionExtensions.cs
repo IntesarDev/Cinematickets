@@ -19,14 +19,16 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IMovieShowService, MovieShowService>();
         services.AddScoped<IMovieShowRepository, MovieShowRepository>();
+        //=========
         services.AddScoped<ISeatsRepository, SeatsRepository>();
         services.AddScoped<ISeatsServices, SeatsServices>();
+        //=========
         services.AddScoped<IMovieRepository, MovieRepository>();
         services.AddScoped<IMovieService, MovieService>();
         services.AddScoped<IMoviePosterBlobRepository, MoviePosterBlobRepository>();
+        //=========
         services.AddDbContext<MovieShowDbContext>();
-
-        
+        //=========
         return services;
     }
     public static IServiceCollection AddMovieShowsAddRateLimiter(this IServiceCollection services)
@@ -43,11 +45,13 @@ public static class ServiceCollectionExtensions
     }
     public static IServiceCollection AddMovieShowsControllers(this IServiceCollection services)
     {
+        // علمود يحول الجيسن الى سترنج
         services.AddControllers()
             .AddJsonOptions(opt => {
             opt.JsonSerializerOptions.Converters.Add(
                 new JsonStringEnumConverter()); 
             })
+            //دوال تحتوي على كلمة اسنك
             .AddMvcOptions(options => {
                 options.SuppressAsyncSuffixInActionNames = false; 
             });

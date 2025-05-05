@@ -15,7 +15,7 @@ public interface IMoviePosterBlobRepository
 
 public class MoviePosterBlobRepository(IOptions<BlobStorageOptions> options) : IMoviePosterBlobRepository
 {
-    public async Task<string> UploadPosterAsync(string blobName, IFormFile file)
+    public async Task<string> UploadPosterAsync(string posterNameInBlob, IFormFile file)
     {
         try
         {
@@ -25,27 +25,27 @@ public class MoviePosterBlobRepository(IOptions<BlobStorageOptions> options) : I
             BlobContainerClient container;
             try
             {
-                container = GetPostersContainer();
+                container = GetPostersContainer();// هذا كونتينر البوسترات حصرا في البلوب
             }
             catch (Exception ex)
             {
                 throw new Exception($"Failed to retrieve the posters container: {ex.Message}");
             }
-
-            await container.CreateIfNotExistsAsync(PublicAccessType.Blob);
-
-            var blob = container.GetBlobClient(blobName);
+            // جبنا رابط البوستر اللي سوتلنياه البلوب حتى بعدين نحفظه بالسكول
+            BlobClient? blob = container.GetBlobClient(posterNameInBlob);
 
             try
             {
-                using var stream = file.OpenReadStream();
-                await blob.UploadAsync(stream, overwrite: true);
+                // يقرأ الصورة اللي انطيناهياه ويحطها بمتغير من نوع ستريم
+                using Stream? filrAsStream = file.OpenReadStream();
+                // في هذا الرابط راح نرفع البوستر ولو جان اسم البوستر موجود بالفعل فنستبدل القديم بالجديد
+                await blob.UploadAsync(filrAsStream, overwrite: true);
             }
             catch (Exception ex)
             {
                 throw new Exception($"Failed to upload the file to Azure Blob Storage: {ex.Message}");
             }
-
+            
             return blob.Uri.ToString();
         }
         catch (Exception ex)

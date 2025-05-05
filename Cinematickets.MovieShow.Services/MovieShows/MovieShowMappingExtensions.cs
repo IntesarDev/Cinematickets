@@ -1,4 +1,3 @@
-using System;
 using Cinematickets.MovieShow.Api.Contracts;
 using Cinematickets.MovieShow.Storage.Contracts;
 
@@ -6,23 +5,13 @@ namespace Cinematickets.MovieShow.Services;
 
 public static class MovieShowMappingExtensions
 {
-    // 🔵 من MovieShowCreateRequest إلى MovieShowStorageContract (بدون Id)
-    public static MovieShowStorageContract ToStorageContract(this MovieShowCreateRequest request, int id = 0)
-    => new(
-        Id: id,
-        MovieId: request.MovieId,
-        MovieTitle: "", // ما نعرفه من الـ Request
-        MovieDescription: "",
-        DurationInMinutes: 0,
-        PosterUrl: "",
-        CinemaHallId: request.CinemaHallId,
-        CinemaHallName: "",
-        StartTime: request.StartTime,
-        EndTime: request.EndTime
-    );
-
-
-    // 🟢 من MovieShowStorageContract إلى MovieShowResponseContract
+    public static MovieShowCreateUpdateStorageContract ToCreateUpdateStorageContract(this MovieShowCreateRequest request, int duration)
+        => new(
+            MovieId: request.MovieId,
+            CinemaHallId: request.CinemaHallId,
+            StartTime: request.StartTime,
+            EndTime: request.StartTime.AddMinutes(duration)
+        );
     public static MovieShowResponseContract ToResponseContract(this MovieShowStorageContract storage)
         => new(
             Id: storage.Id, // هذا يبقى من البيانات اللي جايه من الريبو

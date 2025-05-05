@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using QuestPDF.Infrastructure;
 
 namespace Cinematickets.Reservation.Api;
 
@@ -67,6 +68,9 @@ public static class ReservationServiceCollectionExtensions
         builder.Services.Configure<BlobStorageOptions>(
             builder.Configuration.GetSection(nameof(BlobStorageOptions)));
         //====================
+        //QuestPDF License
+        QuestPDF.Settings.License = LicenseType.Community;
+        //====================
         return services;
     }
     //================================================================================================================
@@ -79,7 +83,7 @@ public static class ReservationServiceCollectionExtensions
         {
             try
             {
-                var response = await service.CreateReservationQuoteAsync(request);
+                ReservationQuoteResponseContract? response = await service.CreateReservationQuoteAsync(request);
                 return TypedResults.Created("/api/reservations/quote/" + response.TotalPrice, response);
             }
             catch (Exception ex)

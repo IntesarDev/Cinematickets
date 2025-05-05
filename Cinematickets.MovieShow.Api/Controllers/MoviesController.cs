@@ -1,6 +1,7 @@
 using Cinematickets.MovieShow.Api.Contracts.Movie;
 using Cinematickets.MovieShow.Services.Movies;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Cinematickets.MovieShow.Api.Controllers
 {
@@ -9,6 +10,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
     public class MoviesController(IMovieService service) : ControllerBase
     {
         [HttpPost]
+        [EnableRateLimiting("movieshows-limiter")]
         public async Task<ActionResult<MovieResponseContract>> CreateMovie([FromForm] MovieCreateRequest request)
         {
             try
@@ -54,6 +56,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [EnableRateLimiting("movieshows-limiter")]
         public async Task<ActionResult<MovieResponseContract>> UpdateMovie(int id, [FromForm] MovieCreateRequest request)
         {
             try

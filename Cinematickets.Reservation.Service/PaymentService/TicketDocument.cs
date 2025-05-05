@@ -3,15 +3,8 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
-public class TicketDocument : IDocument
+public class TicketDocument(ReservationQuoteStorageContracts quote) : IDocument
 {
-    private readonly ReservationQuoteStorageContracts _quote;
-
-    public TicketDocument(ReservationQuoteStorageContracts quote)
-    {
-        _quote = quote;
-        QuestPDF.Settings.License = LicenseType.Community;
-    }
 
     public DocumentMetadata GetMetadata() => DocumentMetadata.Default;
 
@@ -32,22 +25,22 @@ public class TicketDocument : IDocument
                     column.Item().Text("🎟️ Cinema Ticket")
                         .FontSize(24).SemiBold().FontColor(Colors.Blue.Medium);
 
-                    column.Item().Text($"🎬 Movie: {_quote.MovieTitle}")
+                    column.Item().Text($"🎬 Movie: {quote.MovieTitle}")
                         .FontSize(18).Bold();
 
                     column.Item().Row(row =>
                     {
-                        row.RelativeItem().Text($"🏟️ Hall: {_quote.CinemaHallName}");
-                        row.RelativeItem().Text($"⏰ {_quote.StartTime:dd/MM/yyyy HH:mm}");
+                        row.RelativeItem().Text($"🏟️ Hall: {quote.CinemaHallName}");
+                        row.RelativeItem().Text($"⏰ {quote.StartTime:dd/MM/yyyy HH:mm}");
                     });
 
-                    column.Item().Text($"💰 Total Price: €{_quote.TotalPrice:F2}")
+                    column.Item().Text($"💰 Total Price: €{quote.TotalPrice:F2}")
                         .FontSize(16).Bold().FontColor(Colors.Green.Darken2);
 
                     column.Item().Text("💺 Seats:")
                         .FontSize(16).Bold().Underline();
 
-                    foreach (var seat in _quote.SeatPrices)
+                    foreach (var seat in quote.SeatPrices)
                     {
                         column.Item().Text($"- {seat.SeatNumber} ({seat.SeatType}) - €{seat.Price}")
                             .FontSize(14);

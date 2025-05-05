@@ -15,7 +15,7 @@ public class TicketBlobRepository(IOptions<BlobStorageOptions> options) : ITicke
         var container = GetTicketsContainer();
 
         var blobClient = container.GetBlobClient(blobName);
-        using var stream = new MemoryStream(content);
+        using MemoryStream? stream = new MemoryStream(content);
 
         await blobClient.UploadAsync(stream, overwrite: true);
 

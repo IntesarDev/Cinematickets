@@ -5,31 +5,28 @@ namespace Cinematickets.MovieShow.Storage.Repositories;
 
 public interface ISeatsRepository
 {
-    Task<List<SeatOfHallStorage>> GetSeatsWithAvailabilityAsync(int movieShowId);
+    Task<List<ASeatStorage>?> GetSeatsWithAvailabilityAsync(int movieShowId);
 }
 public class SeatsRepository(MovieShowDbContext dbContext) : ISeatsRepository
 {
-    public async Task<List<SeatOfHallStorage>> GetSeatsWithAvailabilityAsync(int movieShowId)
+    public async Task<List<ASeatStorage>?> GetSeatsWithAvailabilityAsync(int movieShowId)
     {
-        // نجيب ايدي القاعة من العرض
         int hallId = await dbContext.MovieShows
             .Where(ms => ms.Id == movieShowId)
             .Select(ms => ms.CinemaHall.Id)
             .FirstOrDefaultAsync();
 
         if (hallId == 0)
-            return new(); // العرض مو موجود
+            return null; // العرض مو موجود
 
-        // نجيب لسته من ايديات الكراسي المحجوزة
         List<int> reservedSeatIds = await dbContext.ReservedSeatsMovieShows
             .Where(r => r.MovieShow.Id == movieShowId)
             .Select(r => r.Seat.Id)
             .ToListAsync();
 
-        // نجيب الكراسي ونتأكد إذا متاحة أو لا
         return await dbContext.Seats
             .Where(s => s.CinemaHall.Id == hallId)
-            .Select(s => new SeatOfHallStorage(
+            .Select(s => new ASeatStorage(
                 s.Id,
                 s.SeatNumber,
                 s.SeatType,
@@ -37,4 +34,5 @@ public class SeatsRepository(MovieShowDbContext dbContext) : ISeatsRepository
             ))
             .ToListAsync();
     }
+
 }

@@ -8,12 +8,15 @@ public interface IMovieShowRepository
 {
     Task<List<MovieShowStorageContract>> GetAllAsync();
     Task<MovieShowStorageContract?> GetByIdAsync(int id);
-    Task<List<MovieShowStorageContract>> GetByMovieIdAsync(int movieId);
-    Task<int> CreateAsync(MovieShowStorageContract contract);
-    Task UpdateAsync(int id, MovieShowStorageContract contract);
+    Task<List<MovieShowStorageContract>> GetAllByMovieIdAsync(int movieId);
+    Task<int> CreateAsync(MovieShowCreateUpdateStorageContract contract);
+    Task UpdateAsync(int id, MovieShowCreateUpdateStorageContract contract);
     Task DeleteAsync(int id);
     Task<bool> CheckMovieExistsAsync(int movieId);
     Task<bool> CheckCinemaHallExistsAsync(int hallId);
+    Task<Movie?> GetMovieByIdAsync(int movieId);
+    Task<bool> IsOverlappingAsync(int cinemaHallId, DateTime startTime, DateTime endTime, int? excludeShowId = null);
+
 }
 
 public class MovieShowRepository(MovieShowDbContext context) : IMovieShowRepository
@@ -58,7 +61,7 @@ public class MovieShowRepository(MovieShowDbContext context) : IMovieShowReposit
             ))
             .FirstOrDefaultAsync();
     }
-    public async Task<List<MovieShowStorageContract>> GetByMovieIdAsync(int movieId)
+    public async Task<List<MovieShowStorageContract>> GetAllByMovieIdAsync(int movieId)
     {
         return await context.MovieShows
             .Include(ms => ms.Movie)
@@ -80,7 +83,7 @@ public class MovieShowRepository(MovieShowDbContext context) : IMovieShowReposit
     }
 
 
-    public async Task<int> CreateAsync(MovieShowStorageContract contract)
+    public async Task<int> CreateAsync(MovieShowCreateUpdateStorageContract contract)
     {
         var movieShow = new Domain.MovieShow
         {
@@ -97,17 +100,19 @@ public class MovieShowRepository(MovieShowDbContext context) : IMovieShowReposit
 
         return movieShow.Id;
     }
+    public async Task<Movie?> GetMovieByIdAsync(int movieId)
+    {
+        return await context.Movies.FirstOrDefaultAsync(m => m.Id == movieId);
+    }
 
-    public async Task UpdateAsync(int id, MovieShowStorageContract contract)
+
+    public async Task UpdateAsync(int id, MovieShowCreateUpdateStorageContract contract)
     {
         var movieShow = await context.MovieShows
             .Include(ms => ms.Movie)
             .Include(ms => ms.CinemaHall)
-            .FirstOrDefaultAsync(ms => ms.Id == id);
-
-        if (movieShow is null)
-            throw new Exception("The movie show does not exist.");
-
+            .FirstOrDefaultAsync(ms => ms.Id == id)
+            ?? throw new Exception("The movie show does not exist.");
 
         movieShow.Movie = context.Movies.Local.FirstOrDefault(m => m.Id == contract.MovieId)
             ?? context.Movies.Attach(new Movie { Id = contract.MovieId }).Entity;
@@ -140,4 +145,13 @@ public class MovieShowRepository(MovieShowDbContext context) : IMovieShowReposit
     {
         return await context.CinemaHalls.AnyAsync(h => h.Id == hallId);
     }
+    public async Task<bool> IsOverlappingAsync(int cinemaHallId, DateTime startTime, DateTime endTime, int? excludeShowId = null)
+    {
+        return await context.MovieShows
+            .Where(ms => ms.CinemaHall.Id == cinemaHallId && (excludeShowId == null || ms.Id != excludeShowId))
+            .AnyAsync(ms =>
+                (startTime < ms.EndTime) && (endTime > ms.StartTime)
+            );
+    }
+
 }

@@ -1,3 +1,3 @@
 namespace Cinematickets.Reservation.Api.Contracts;
 
-public record PaymentLinkResponse(string Url);
+public record PaymentLinkResponse(string MolliePaymentUrl, string MolliePaymentId);

@@ -16,7 +16,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Cinematickets.MovieShow.Api.Contracts\Cinematickets.MovieShow.Api.Contracts.csproj" />
     <ProjectReference Include="..\Cinematickets.MovieShow.Services\Cinematickets.MovieShow.Services.csproj" />
-    <ProjectReference Include="..\Cinematickets.MovieShow.Storage\Cinematickets.Shared.SqlStorage.csproj" />
   </ItemGroup>
 
 </Project>
