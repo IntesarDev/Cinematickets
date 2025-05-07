@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
 
 namespace Cinematickets.Reservation.Api;
@@ -59,6 +60,10 @@ public static class ReservationServiceCollectionExtensions
     //================================================================================================================
     public static IServiceCollection ConfigureReservations(this IServiceCollection services, WebApplicationBuilder builder)
     {
+         //====================
+        // sql ConnectionString
+        builder.Services.AddDbContext<MovieShowDbContext>(options => options.UseSqlServer(
+            builder.Configuration.GetConnectionString("AzureSQLConnectionString")));
         //====================
         //cosmos
         builder.Services.Configure<ReservationQuoteRepositoryOptions>(

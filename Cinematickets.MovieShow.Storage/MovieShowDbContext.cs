@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cinematickets.MovieShow.Storage;
 
-public class MovieShowDbContext : DbContext
+public class MovieShowDbContext(DbContextOptions<MovieShowDbContext> options)  : DbContext(options)
 {
     public DbSet<Movie> Movies => Set<Movie>();
     public DbSet<CinemaHall> CinemaHalls => Set<CinemaHall>();
@@ -11,12 +11,6 @@ public class MovieShowDbContext : DbContext
     public DbSet<Seat> Seats => Set<Seat>();
     public DbSet<ReservedSeatsMovieShow> ReservedSeatsMovieShows => Set<ReservedSeatsMovieShow>();
 
-
-    private string connectionString = "Server=tcp:cinematickets-sql.database.windows.net,1433;Initial Catalog=Cinematickets;Persist Security Info=False;User ID=cinemaadmin;Password=e!FDSyDjdTDm77F;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
-    protected override void OnConfiguring(DbContextOptionsBuilder options)
-    {
-        options.UseSqlServer(connectionString);
-    }
 
 
 
