@@ -10,6 +10,7 @@ using Cinematickets.Reservation.Storage;
 using Cinematickets.Shared.BlobStorage;
 using Cinematickets.Shared.SqlStorage.Repositories;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace Cinematickets.MovieShow.Api;
 
@@ -59,8 +60,14 @@ public static class ServiceCollectionExtensions
     }
     public static IServiceCollection AddMovieShowsConfigure(this IServiceCollection services, WebApplicationBuilder builder)
     {
+       //==========================
+        //blob ConnectionString
         services.Configure<BlobStorageOptions>(builder.Configuration.GetSection(nameof(BlobStorageOptions)));
-
+        //==========================
+        // sql ConnectionString
+        builder.Services.AddDbContext<MovieShowDbContext>(options => options.UseSqlServer(
+            builder.Configuration.GetConnectionString("AzureSQLConnectionString")));
+        //==========================
         return services;
     }
 

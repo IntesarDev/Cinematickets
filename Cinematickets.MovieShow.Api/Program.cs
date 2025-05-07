@@ -11,10 +11,6 @@ builder.Services.AddOpenApi();
 builder.Services.AddMovieShowsConfigure(builder);
 builder.Services.AddDatabaseDeveloperPageExceptionFilter(); //تضيف صفحة أخطاء خاصة بالمطورين، تعرض تفاصيل أوضح إذا صار خطأ يخص قاعدة البيانات أثناء التطوير
 
-// var connectionString = builder.Configuration.GetConnectionString("MyConnectionString");
-// builder.Services.AddDbContext<MovieShowDbContext>(options =>
-//     options.UseSqlServer(connectionString));
-
 var app = builder.Build();
 app.UseRateLimiter();
 app.MapControllers();
