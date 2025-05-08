@@ -1,16 +1,19 @@
 using Cinematickets.MovieShow.Api.Contracts.Movie;
 using Cinematickets.MovieShow.Services.Movies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Cinematickets.MovieShow.Api.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/movies")]
     public class MoviesController(IMovieService service) : ControllerBase
     {
         [HttpPost]
         [EnableRateLimiting("movieshows-limiter")]
+        [Authorize(Policy = "WritePolicy")]
         public async Task<ActionResult<MovieResponseContract>> CreateMovie([FromForm] MovieCreateRequest request)
         {
             try
@@ -25,6 +28,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<MovieResponseContract>> GetMovieById(int id)
         {
             try
@@ -42,6 +46,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<List<MovieResponseContract>>> GetAllMovies()
         {
             try
@@ -57,6 +62,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
 
         [HttpPut("{id}")]
         [EnableRateLimiting("movieshows-limiter")]
+        [Authorize(Policy = "WritePolicy")]
         public async Task<ActionResult<MovieResponseContract>> UpdateMovie(int id, [FromForm] MovieCreateRequest request)
         {
             try
@@ -75,6 +81,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "WritePolicy")]
         public async Task<IActionResult> DeleteMovie(int id)
         {
             try

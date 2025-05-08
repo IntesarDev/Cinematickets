@@ -1,14 +1,18 @@
 using Cinematickets.MovieShow.Api.Contracts;
 using Cinematickets.MovieShow.Services.Seats;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cinematickets.MovieShow.Api.Controllers
 {
-    [Route("api/seats")]
+   
     [ApiController]
+    [Authorize]
+    [Route("api/seats")]
     public class SeatsController(ISeatsServices service) : ControllerBase
     {
         [HttpGet("{movieShowId}")]
+        [Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<SeatsListResponseContract>> GetSeats(int movieShowId)
         {
             try
