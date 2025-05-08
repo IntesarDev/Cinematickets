@@ -31,6 +31,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.Reservation.S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.Shared.BlobStorage", "Cinematickets.Shared.BlobStorage\Cinematickets.Shared.BlobStorage.csproj", "{F92D0E8E-4FCA-4152-936E-23C11DF7301C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.IdentityServer", "Cinematickets.IdentityServer\Cinematickets.IdentityServer.csproj", "{504644DF-6D39-4806-B883-5B0C0C9F2EAB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -209,6 +211,18 @@ Global
 		{F92D0E8E-4FCA-4152-936E-23C11DF7301C}.Release|x64.Build.0 = Release|Any CPU
 		{F92D0E8E-4FCA-4152-936E-23C11DF7301C}.Release|x86.ActiveCfg = Release|Any CPU
 		{F92D0E8E-4FCA-4152-936E-23C11DF7301C}.Release|x86.Build.0 = Release|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Debug|x64.Build.0 = Debug|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Debug|x86.Build.0 = Debug|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Release|x64.ActiveCfg = Release|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Release|x64.Build.0 = Release|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Release|x86.ActiveCfg = Release|Any CPU
+		{504644DF-6D39-4806-B883-5B0C0C9F2EAB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
