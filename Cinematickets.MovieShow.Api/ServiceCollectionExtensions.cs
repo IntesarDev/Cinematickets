@@ -35,7 +35,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddMovieShowsAddRateLimiter(this IServiceCollection services)
     {
         services.AddRateLimiter(_ => _.AddFixedWindowLimiter(
-            policyName: "movieshows-limiter", options => 
+            policyName: "movieshows-limiter", options =>
             {
                 options.PermitLimit = 3;
                 options.Window = TimeSpan.FromSeconds(10);
@@ -48,19 +48,21 @@ public static class ServiceCollectionExtensions
     {
         // علمود يحول الجيسن الى سترنج
         services.AddControllers()
-            .AddJsonOptions(opt => {
-            opt.JsonSerializerOptions.Converters.Add(
-                new JsonStringEnumConverter()); 
+            .AddJsonOptions(opt =>
+            {
+                opt.JsonSerializerOptions.Converters.Add(
+                    new JsonStringEnumConverter());
             })
             //دوال تحتوي على كلمة اسنك
-            .AddMvcOptions(options => {
-                options.SuppressAsyncSuffixInActionNames = false; 
+            .AddMvcOptions(options =>
+            {
+                options.SuppressAsyncSuffixInActionNames = false;
             });
         return services;
     }
     public static IServiceCollection AddMovieShowsConfigure(this IServiceCollection services, WebApplicationBuilder builder)
     {
-       //==========================
+        //==========================
         //blob ConnectionString
         services.Configure<BlobStorageOptions>(builder.Configuration.GetSection(nameof(BlobStorageOptions)));
         //==========================
@@ -68,6 +70,28 @@ public static class ServiceCollectionExtensions
         builder.Services.AddDbContext<MovieShowDbContext>(options => options.UseSqlServer(
             builder.Configuration.GetConnectionString("AzureSQLConnectionString")));
         //==========================
+        return services;
+    }
+
+    public static IServiceCollection AddAuthenticationAndAuthorization(this IServiceCollection services, IConfiguration config)
+    {
+        var authority = config.GetValue<string>("IdentityHost")
+                     ?? throw new Exception("Authority not configured.");
+
+        services.AddAuthentication()
+            .AddJwtBearer(options =>
+            {
+                options.Authority = authority;
+                options.TokenValidationParameters.ValidateAudience = false;
+            });
+
+        services.AddAuthorizationBuilder()
+            .AddPolicy("WritePolicy", policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.RequireClaim("scope", "cinematickets.movieshow.api.write");
+            });
+
         return services;
     }
 

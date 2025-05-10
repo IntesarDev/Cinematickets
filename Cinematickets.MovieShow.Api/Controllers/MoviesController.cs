@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Cinematickets.MovieShow.Api.Controllers
 {
     [ApiController]
-    [Authorize]
     [Route("api/movies")]
     public class MoviesController(IMovieService service) : ControllerBase
     {
@@ -28,7 +27,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Policy = "ReadPolicy")]
+        //[Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<MovieResponseContract>> GetMovieById(int id)
         {
             try
@@ -46,7 +45,7 @@ namespace Cinematickets.MovieShow.Api.Controllers
         }
 
         [HttpGet]
-        [Authorize(Policy = "ReadPolicy")]
+        //[Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<List<MovieResponseContract>>> GetAllMovies()
         {
             try

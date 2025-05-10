@@ -5,6 +5,6 @@ namespace Cinematickets.IdentityServer.Users;
 
 public class CinematiketsUser : IdentityUser
 {
-public string FullName { get; set; }
+public string? UserRoleType { get; set; }
 
 }
