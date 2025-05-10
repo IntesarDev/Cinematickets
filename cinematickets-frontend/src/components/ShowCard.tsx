@@ -17,21 +17,10 @@ interface ShowCardProps {
 }
 
 const ShowCard: React.FC<ShowCardProps> = ({ show }) => {
-  const start = new Date(show.startTime).toLocaleString([], {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const end = new Date(show.endTime).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  // نحسب الساعات والدقائق هنا
   const hours = Math.floor(show.durationInMinutes / 60);
   const minutes = show.durationInMinutes % 60;
+
+  const hasShowInfo = show.startTime && show.endTime;
 
   return (
     <div className="border rounded-lg overflow-hidden shadow-lg flex flex-col">
@@ -44,23 +33,24 @@ const ShowCard: React.FC<ShowCardProps> = ({ show }) => {
         <div>
           <h3 className="text-xl font-semibold mb-2">{show.movieTitle}</h3>
           <p className="text-gray-600 text-sm mb-2">{show.movieDescription}</p>
-          <p className="text-gray-500 text-sm mb-1">
-            <span className="font-medium">Hall:</span> {show.cinemaHallName}
-          </p>
-          <p className="text-gray-500 text-sm mb-1">
-            <span className="font-medium">Time:</span> {start} – {end}
-          </p>
           <p className="text-gray-500 text-sm">
             <span className="font-medium">Duration:</span>{" "}
             {hours > 0 ? `${hours}h ` : ""}
             {minutes}min
           </p>
         </div>
+
         <Link
-          to={`/reservation/show/${show.id}`}
+          to={hasShowInfo ? `/reservation/movie/${show.id}` : "#"}
+          onClick={(e) => {
+            if (!hasShowInfo) {
+              e.preventDefault();
+              alert("This movie has no shows available currently.");
+            }
+          }}
           className="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-lg font-bold"
         >
-          Book Now
+          Check Availability
         </Link>
       </div>
     </div>

@@ -20,9 +20,12 @@ const ShowsPage: React.FC = () => {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/movieshows");
+        const res = await fetch("/api/movieshows"); // بدون توكن
+
         if (!res.ok) throw new Error(`Failed to load shows (${res.status})`);
-        setShows(await res.json());
+
+        const data = await res.json();
+        setShows(data);
       } catch (err: any) {
         console.error(err);
         setError(err.message || "Unknown error");
@@ -33,7 +36,7 @@ const ShowsPage: React.FC = () => {
   }, []);
 
   if (loading) return <p className="text-center mt-8">Loading shows…</p>;
-  if (error)   return <p className="text-center mt-8 text-red-600">Error: {error}</p>;
+  if (error) return <p className="text-center mt-8 text-red-600">Error: {error}</p>;
 
   return (
     <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 p-4">

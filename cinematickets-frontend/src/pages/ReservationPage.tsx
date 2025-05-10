@@ -63,11 +63,9 @@ const ReservationPage = () => {
         }
 
         const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error("Failed to fetch movie shows");
-        }
+        if (!response.ok) throw new Error("Failed to fetch movie shows");
+
         const data = await response.json();
-        
         if (Array.isArray(data)) {
           setMovieShows(data);
         } else {
@@ -85,29 +83,31 @@ const ReservationPage = () => {
   }, [movieId, showId]);
 
   useEffect(() => {
-    if (selectedShowId) {
-      const fetchSeats = async () => {
-        try {
-          const response = await fetch(`/api/seats/${selectedShowId}`);
-          if (!response.ok) {
-            throw new Error("Failed to fetch seats");
-          }
-          const data = await response.json();
-          setSeats(data.seats);
-        } catch (err: any) {
-          console.error(err);
-        }
-      };
+    const fetchSeats = async () => {
+      if (!selectedShowId) return;
 
-      fetchSeats();
-    }
+      try {
+        const response = await fetch(`/api/seats/${selectedShowId}`);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.message || "Failed to fetch seats");
+        if (!data.seats) throw new Error("Invalid response format: 'seats' not found");
+
+        setSeats(data.seats);
+      } catch (err: any) {
+        console.error(err);
+        setError(err.message);
+      }
+    };
+
+    fetchSeats();
   }, [selectedShowId]);
 
   const toggleSeatSelection = (seatId: number) => {
-    setSelectedSeats((prevSelected) =>
-      prevSelected.includes(seatId)
-        ? prevSelected.filter((id) => id !== seatId)
-        : [...prevSelected, seatId]
+    setSelectedSeats((prev) =>
+      prev.includes(seatId)
+        ? prev.filter((id) => id !== seatId)
+        : [...prev, seatId]
     );
   };
 
@@ -120,24 +120,26 @@ const ReservationPage = () => {
     try {
       const response = await fetch("/api/reservations/quote", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           movieShowId: selectedShowId,
           seatIds: selectedSeats,
         }),
       });
 
+      const text = await response.text();
+      if (!text) throw new Error("Empty response from server");
+
+      const data = JSON.parse(text);
+
       if (!response.ok) {
-        throw new Error("Failed to create reservation quote");
+        throw new Error(data.message || "Failed to create reservation quote");
       }
 
-      const data = await response.json();
       setReservationQuote(data);
     } catch (error: any) {
       console.error(error);
-      alert("Error creating reservation quote");
+      alert("Error: " + error.message);
     }
   };
 
@@ -148,32 +150,32 @@ const ReservationPage = () => {
       const response = await fetch(`/api/payments?reservationQuoteId=${reservationQuote.id}`, {
         method: "POST",
       });
+
+      const text = await response.text();
+      if (!text) throw new Error("Empty response from server");
+
+      const data = JSON.parse(text);
+
       if (!response.ok) {
-        throw new Error("Failed to get payment link");
+        throw new Error(data.message || "Failed to get payment link");
       }
 
-      const { url, paymentId } = await response.json();
-      localStorage.setItem("paymentId", paymentId);
-      window.location.href = url;
+      const { molliePaymentUrl, molliePaymentId } = data;
+      localStorage.setItem("paymentId", molliePaymentId);
+      window.location.href = molliePaymentUrl;
     } catch (error: any) {
       console.error(error);
-      alert("Error getting payment link");
+      alert("Error: " + error.message);
     }
   };
 
-  if (loading) {
-    return <p className="text-center mt-8">Loading...</p>;
-  }
-
-  if (error) {
-    return <p className="text-center text-red-500 mt-8">Error: {error}</p>;
-  }
+  if (loading) return <p className="text-center mt-8">Loading...</p>;
+  if (error) return <p className="text-center text-red-500 mt-8">Error: {error}</p>;
 
   const movie = movieShows[0];
 
   return (
     <div className="max-w-5xl mx-auto p-6">
-      {/* Movie Info */}
       <img
         src={movie.posterUrl}
         alt={movie.movieTitle}
@@ -185,7 +187,6 @@ const ReservationPage = () => {
         Duration: {movie.durationInMinutes} minutes
       </p>
 
-      {/* Select Show */}
       {movieId && (
         <div className="mb-6">
           <label className="block mb-2 font-semibold">Select a Show:</label>
@@ -208,7 +209,6 @@ const ReservationPage = () => {
         </div>
       )}
 
-      {/* Seats */}
       {seats.length > 0 && (
         <>
           <h3 className="text-2xl font-bold mb-4">Select Your Seats</h3>
@@ -252,7 +252,6 @@ const ReservationPage = () => {
         </>
       )}
 
-      {/* Reservation Summary */}
       {reservationQuote && (
         <div className="mt-10 p-6 border rounded bg-gray-100 shadow-md">
           <h3 className="text-2xl font-bold mb-4">Reservation Summary</h3>

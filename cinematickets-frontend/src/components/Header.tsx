@@ -1,9 +1,17 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import userManager from "../auth/auth-service";
 
 const Header = () => {
-  // حالة وهمية لتجربة تسجيل الدخول (غيّرها حسب التطبيق الحقيقي)
-  const [user, setUser] = useState<{ name: string } | null>(null);
+  const { userName, role, isAuthenticated } = useAuth();
+
+  const handleLogin = () => {
+    userManager.signinRedirect();
+  };
+
+  const handleLogout = () => {
+    userManager.signoutRedirect();
+  };
 
   return (
     <header className="bg-blue-600 text-white py-4">
@@ -13,24 +21,29 @@ const Header = () => {
           <Link to="/" className="hover:underline text-lg">
             Home
           </Link>
-          <Link to="/shows" className="hover:underline text-lg">
-            Shows
-          </Link>
+          {role === "Admin" && (
+            <Link to="/admin" className="hover:underline text-lg">
+              Admin Panel
+            </Link>
+          )}
         </div>
 
         {/* وسط */}
-        <div className="text-2xl font-bold text-center flex-1">
-          MovieBooking
-        </div>
+        <div className="text-2xl font-bold text-center flex-1">MovieBooking</div>
 
         {/* يمين */}
-        <div>
-          {user ? (
-            <span className="text-lg font-semibold">{user.name}</span>
+        <div className="flex items-center space-x-4">
+          {isAuthenticated ? (
+            <>
+              <span className="font-semibold">{userName}</span>
+              <button onClick={handleLogout} className="hover:underline text-lg">
+                Logout
+              </button>
+            </>
           ) : (
-            <Link to="/login" className="hover:underline text-lg">
+            <button onClick={handleLogin} className="hover:underline text-lg">
               Login
-            </Link>
+            </button>
           )}
         </div>
       </div>

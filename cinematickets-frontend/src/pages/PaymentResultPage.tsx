@@ -16,33 +16,42 @@ const PaymentResultPage = () => {
   const [paymentId, setPaymentId] = useState<string | null>(null);
 
   useEffect(() => {
-    const id = localStorage.getItem("paymentId");
-    setPaymentId(id);
+  const id = localStorage.getItem("paymentId");
+  setPaymentId(id);
 
-    if (!id) {
-      setLoading(false);
-      return;
-    }
+  if (!id) {
+    setLoading(false);
+    return;
+  }
 
-    const checkPaymentStatus = async () => {
-      try {
-        const response = await fetch(`/api/payments/${id}`);
-        if (!response.ok) {
-          throw new Error("Failed to check payment status");
-        }
+  const checkPaymentStatus = async () => {
+    try {
+      const response = await fetch(`/api/payments/${id}`);
+      if (!response.ok) throw new Error("Failed to check payment status");
 
-        const data: PaymentStatusResponse = await response.json();
-        setPaymentData(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
+      const data: PaymentStatusResponse = await response.json();
+      setPaymentData(data);
+
+      // فقط امسح الـ ID إذا نجحنا فعلاً باستلام البيانات
+      if (data && data.isPaid) {
         localStorage.removeItem("paymentId");
       }
-    };
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    checkPaymentStatus();
-  }, []);
+  checkPaymentStatus();
+}, []);
+
+
+  const handleBackHome = () => {
+    // ✅ نحذف الـ paymentId لما يرجع المستخدم للصفحة الرئيسية
+    localStorage.removeItem("paymentId");
+    navigate("/");
+  };
 
   if (loading) {
     return <div className="text-center mt-10 text-xl font-bold">Checking payment...</div>;
@@ -54,7 +63,7 @@ const PaymentResultPage = () => {
         <h1 className="text-3xl font-bold text-red-600 mb-4">Payment Failed ❌</h1>
         <p className="text-lg mb-4">Unfortunately, something went wrong with your payment.</p>
         <button
-          onClick={() => navigate("/")}
+          onClick={handleBackHome}
           className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded"
         >
           Back to Home
@@ -69,7 +78,7 @@ const PaymentResultPage = () => {
         <h1 className="text-3xl font-bold text-red-600 mb-4">Payment Not Completed ❌</h1>
         <p className="text-lg mb-4">Your payment was not successful.</p>
         <button
-          onClick={() => navigate("/")}
+          onClick={handleBackHome}
           className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded"
         >
           Back to Home
@@ -98,7 +107,7 @@ const PaymentResultPage = () => {
       )}
 
       <button
-        onClick={() => navigate("/")}
+        onClick={handleBackHome}
         className="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded"
       >
         Back to Home

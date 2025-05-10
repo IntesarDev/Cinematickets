@@ -31,7 +31,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ id, title, durationInMinutes, pos
           to={`/reservation/movie/${id}`}
           className="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-lg font-bold"
         >
-          Book Now
+          Check Availability
         </Link>
       </div>
     </div>
