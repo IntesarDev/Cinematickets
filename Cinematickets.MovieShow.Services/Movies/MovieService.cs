@@ -30,7 +30,7 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
             if (await repository.ExistsByTitleAsync(request.Title))
                 throw new Exception("A movie with this title already exists.");
             //كلمة بوستر + _ + معرف فريد + الاكستنشن فقط من ملف الصورة مثل جاي بي جي
-            string posterName = $"{request.Title}_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
+            string posterName = $"{request.Title.Replace(" ", "")}_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
             // اخذنا الاسم اللي ولدناه فوق + اخذنا البوستر اللي اجانه من الركوست و وديناه لدالة ابلود في البلوب ريبوستري
             string posterUrl = await blobRepo.UploadPosterAsync(posterName, request.PosterFile);
 
@@ -76,7 +76,7 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
             {
                 if (!string.IsNullOrWhiteSpace(existing.PosterUrl))
                     await blobRepo.DeletePosterByUrlAsync(existing.PosterUrl);
-                string? blobName = $"{request.Title}_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
+                string? blobName = $"{request.Title.Replace(" ", "")}_{Guid.NewGuid()}{Path.GetExtension(request.PosterFile.FileName)}";
                 existing.PosterUrl = await blobRepo.UploadPosterAsync(blobName, request.PosterFile);
             }
 

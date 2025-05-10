@@ -7,12 +7,10 @@ namespace Cinematickets.MovieShow.Api.Controllers
 {
    
     [ApiController]
-    [Authorize]
     [Route("api/seats")]
     public class SeatsController(ISeatsServices service) : ControllerBase
     {
         [HttpGet("{movieShowId}")]
-        [Authorize(Policy = "ReadPolicy")]
         public async Task<ActionResult<SeatsListResponseContract>> GetSeats(int movieShowId)
         {
             try

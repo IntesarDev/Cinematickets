@@ -42,10 +42,6 @@ namespace Cinematickets.IdentityServer.Data.Migrations.ASPIdentity.UserDb
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -78,6 +74,9 @@ namespace Cinematickets.IdentityServer.Data.Migrations.ASPIdentity.UserDb
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("UserRoleType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

@@ -3,7 +3,6 @@ using Cinematickets.Reservation.Api.Contracts;
 using Cinematickets.Reservation.Storage;
 using Cinematickets.Reservation.Storage.Contracts;
 using Cinematickets.Shared;
-using Duende.IdentityModel.Client;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -32,20 +31,8 @@ public class ReservationQuoteService(IHttpClientFactory httpClientFactory, IRese
             throw new Exception("Some of the selected seats are already reserved or being processed for reservation.");
 
 
-        // setup http client
-        var authority = configuration.GetValue<string>("IdentityHost") ?? throw new Exception("Authority not configured.");
         var client = httpClientFactory.CreateClient();
-        var disco = await client.GetDiscoveryDocumentAsync(authority);
-        var tokenResponse = await client.RequestClientCredentialsTokenAsync(
-            new ClientCredentialsTokenRequest
-            {
-                Address = disco.TokenEndpoint,
-                ClientId = configuration["Identity:ClientId"] ?? throw new Exception("ClientId not configured."),
-                ClientSecret = configuration["Identity:ClientSecret"] ?? throw new Exception("ClientSecret not configured."),
-                Scope = configuration["Identity:Scope"] ?? throw new Exception("Scope not configured.")
-            }
-        );
-        client.SetBearerToken(tokenResponse.AccessToken!);
+
         //==================
         // حتى نخلي الانوم ينقرى كسترنج مو كأرقام
         JsonSerializerOptions? jsonOptions = new JsonSerializerOptions
