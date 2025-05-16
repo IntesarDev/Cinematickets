@@ -27,8 +27,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.Reservation.S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.Reservation.Api.Contracts", "Cinematickets.Reservation.Api.Contracts\Cinematickets.Reservation.Api.Contracts.csproj", "{B82C39CA-2AE4-4714-93E2-0C0EAD72A03D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.Reservation.Service.Model", "Cinematickets.Reservation.Service.Model\Cinematickets.Reservation.Service.Model.csproj", "{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.Shared.BlobStorage", "Cinematickets.Shared.BlobStorage\Cinematickets.Shared.BlobStorage.csproj", "{F92D0E8E-4FCA-4152-936E-23C11DF7301C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cinematickets.IdentityServer", "Cinematickets.IdentityServer\Cinematickets.IdentityServer.csproj", "{504644DF-6D39-4806-B883-5B0C0C9F2EAB}"
@@ -187,18 +185,6 @@ Global
 		{B82C39CA-2AE4-4714-93E2-0C0EAD72A03D}.Release|x64.Build.0 = Release|Any CPU
 		{B82C39CA-2AE4-4714-93E2-0C0EAD72A03D}.Release|x86.ActiveCfg = Release|Any CPU
 		{B82C39CA-2AE4-4714-93E2-0C0EAD72A03D}.Release|x86.Build.0 = Release|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Debug|x64.Build.0 = Debug|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Debug|x86.Build.0 = Debug|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Release|Any CPU.Build.0 = Release|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Release|x64.ActiveCfg = Release|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Release|x64.Build.0 = Release|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Release|x86.ActiveCfg = Release|Any CPU
-		{2DC17ADB-6F9F-414B-BBE0-B4AB20E3FDA5}.Release|x86.Build.0 = Release|Any CPU
 		{F92D0E8E-4FCA-4152-936E-23C11DF7301C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{F92D0E8E-4FCA-4152-936E-23C11DF7301C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F92D0E8E-4FCA-4152-936E-23C11DF7301C}.Debug|x64.ActiveCfg = Debug|Any CPU

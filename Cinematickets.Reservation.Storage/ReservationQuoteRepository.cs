@@ -8,7 +8,7 @@ namespace Cinematickets.Reservation.Storage;
 public interface IReservationQuoteRepository
 {
     Task<ReservationQuoteStorageContracts> CreateAsync(ReservationQuoteStorageContracts reservationQuoteStorageContracts);
-    Task<ReservationQuoteStorageContracts> GetAsync(string id);
+    Task<ReservationQuoteStorageContracts?> GetAsync(string id);
     Task MoveToPaidContainerAsync(ReservationQuoteStorageContracts quote);
     Task<bool> AreSeatsTemporarilyReservedAsync(int movieShowId, List<int> seatIds); // مضافة حديثاً
 }
@@ -24,9 +24,9 @@ public class ReservationQuoteRepository(IOptions<ReservationQuoteRepositoryOptio
         return (await itemResponse).Resource;
     }
 
-    public async Task<ReservationQuoteStorageContracts> GetAsync(string id)
+    public async Task<ReservationQuoteStorageContracts?> GetAsync(string id)
     {
-        var itemResponse = GetTemporaryCosmosContainer()
+        Task<ItemResponse<ReservationQuoteStorageContracts>>? itemResponse = GetTemporaryCosmosContainer()
             .ReadItemAsync<ReservationQuoteStorageContracts>(
                 id: id,
                 partitionKey: new PartitionKey(id)

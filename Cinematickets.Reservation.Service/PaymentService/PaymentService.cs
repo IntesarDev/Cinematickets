@@ -1,6 +1,8 @@
+using System.Net;
 using Cinematickets.Reservation.Api.Contracts;
 using Cinematickets.Reservation.Storage;
 using Cinematickets.Reservation.Storage.Contracts;
+using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Configuration;
 using Mollie.Api.Client;
 using Mollie.Api.Models;
@@ -26,6 +28,10 @@ ITicketBlobRepository blobRepo, IConfiguration configuration) : IPaymentService
     {
         //شوفيلي معلومات الحجز المؤقت
         ReservationQuoteStorageContracts? quote = await cosmosRepo.GetAsync(reservationQuoteId);
+        if (quote is null)
+        {
+            throw new Exception($"Reservation quote with ID '{reservationQuoteId}' was not found.");
+        }
 
         //تبني "العميل" الي يحكي ويا مولي (شركة الدفع):
         PaymentClient? client = new PaymentClient(configuration["Mollie:ApiKey"]);
@@ -92,6 +98,7 @@ ITicketBlobRepository blobRepo, IConfiguration configuration) : IPaymentService
                         throw new Exception("Quote ID was not found in the payment description.");
                     }
                 }
+
                 catch (Exception innerEx)
                 {
                     throw new Exception($"Payment is marked as paid, but failed to process reservation: {innerEx.Message}");
