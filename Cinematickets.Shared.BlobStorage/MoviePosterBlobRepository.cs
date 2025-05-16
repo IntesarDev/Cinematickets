@@ -72,6 +72,9 @@ public class MoviePosterBlobRepository(IOptions<BlobStorageOptions> options) : I
         }
     }
 
+
+
+
     private BlobContainerClient GetPostersContainer()
     {
         var serviceClient = new BlobServiceClient(options.Value.ConnectionString);

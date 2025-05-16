@@ -24,8 +24,8 @@ public class MovieService(IMovieRepository repository, IMoviePosterBlobRepositor
             if (string.IsNullOrWhiteSpace(request.Title))
                 throw new Exception("Movie title cannot be empty.");
 
-            if (request.PosterFile is not { Length: > 0 })
-                throw new Exception("Please select a valid poster image.");
+           if (request.PosterFile is not { Length: > 0 })
+              throw new Exception("Please select a valid poster image.");
 
             if (await repository.ExistsByTitleAsync(request.Title))
                 throw new Exception("A movie with this title already exists.");

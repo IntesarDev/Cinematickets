@@ -60,7 +60,7 @@ public static class ReservationServiceCollectionExtensions
     //================================================================================================================
     public static IServiceCollection ConfigureReservations(this IServiceCollection services, WebApplicationBuilder builder)
     {
-         //====================
+        //====================
         // sql ConnectionString
         builder.Services.AddDbContext<MovieShowDbContext>(options => options.UseSqlServer(
             builder.Configuration.GetConnectionString("AzureSQLConnectionString")));
@@ -81,7 +81,7 @@ public static class ReservationServiceCollectionExtensions
     //================================================================================================================
     public static WebApplication ReservationsEndpoints(this WebApplication app)
     {
-        // 🟢 إنشاء الحجز المؤقت مع فحص المقاعد
+        // إنشاء الحجز المؤقت مع فحص المقاعد
         app.MapPost("/api/reservations/quote", async Task<Results<Created<ReservationQuoteResponseContract>, BadRequest<string>>> (
             [FromBody] ReservationQuoteRequestContract request,
             IReservationQuoteService service) =>
@@ -97,16 +97,24 @@ public static class ReservationServiceCollectionExtensions
             }
         }).RequireRateLimiting("Reservation-limiter");
         //============================================
-        // 🟢 إنشاء الدفع
-        app.MapPost("/api/payments", async (
-            string reservationQuoteId,
-            IPaymentService paymentService) =>
+        //  إنشاء الدفع
+        app.MapPost("/api/payments/{reservationQuoteId}", async (
+        string reservationQuoteId,
+        IPaymentService paymentService) =>
         {
-            var paymentLink = await paymentService.CreatePaymentAsync(reservationQuoteId);
-            return Results.Ok(paymentLink);
+            try
+            {
+                var paymentLink = await paymentService.CreatePaymentAsync(reservationQuoteId);
+                return Results.Ok(paymentLink);
+            }
+            catch (Exception ex)
+            {
+                return Results.BadRequest($"Failed to create payment link: {ex.Message}");
+            }
         }).RequireRateLimiting("Reservation-limiter");
+
         //============================================
-        // 🟢 التحقق من الدفع
+        //  التحقق من الدفع
         app.MapGet("/api/payments/{paymentId}", async (
             string paymentId,
             IPaymentService paymentService) =>
@@ -118,7 +126,7 @@ public static class ReservationServiceCollectionExtensions
             }
             catch (Exception ex)
             {
-                return Results.Problem($"Error while checking payment status: {ex.Message}");
+                return Results.BadRequest($"Error while checking payment status: {ex.Message}");
             }
         });
         //============================================
