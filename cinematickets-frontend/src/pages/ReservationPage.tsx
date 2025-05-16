@@ -144,30 +144,36 @@ const ReservationPage = () => {
   };
 
   const handleProceedToPayment = async () => {
-    if (!reservationQuote) return;
+  if (!reservationQuote) return;
 
+  try {
+    const response = await fetch(`/api/payments/${reservationQuote.id}`, {
+      method: "POST",
+    });
+
+    const text = await response.text();
+    if (!text) throw new Error("Empty response from server");
+
+    let data;
     try {
-      const response = await fetch(`/api/payments?reservationQuoteId=${reservationQuote.id}`, {
-        method: "POST",
-      });
-
-      const text = await response.text();
-      if (!text) throw new Error("Empty response from server");
-
-      const data = JSON.parse(text);
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to get payment link");
-      }
-
-      const { molliePaymentUrl, molliePaymentId } = data;
-      localStorage.setItem("paymentId", molliePaymentId);
-      window.location.href = molliePaymentUrl;
-    } catch (error: any) {
-      console.error(error);
-      alert("Error: " + error.message);
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(text); // إذا الرد مو JSON، نعرضه كنص خام
     }
-  };
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to get payment link");
+    }
+
+    const { molliePaymentUrl, molliePaymentId } = data;
+    localStorage.setItem("paymentId", molliePaymentId);
+    window.location.href = molliePaymentUrl;
+  } catch (error: any) {
+    console.error("⛔ Payment creation failed:", error);
+    alert("❌ Payment creation failed: " + error.message);
+  }
+};
+
 
   if (loading) return <p className="text-center mt-8">Loading...</p>;
   if (error) return <p className="text-center text-red-500 mt-8">Error: {error}</p>;
